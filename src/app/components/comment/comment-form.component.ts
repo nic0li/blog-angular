@@ -6,6 +6,7 @@ import { CommentRequest } from '../../models/comment-request';
 import { CommentResponse } from '../../models/comment-response';
 import { CommentService } from '../../services/comment.service';
 import { PostService } from '../../services/post.service';
+import { AlertService } from '../../shared/services/alert.service';
 
 @Component({
   selector: 'app-comment-form',
@@ -17,7 +18,7 @@ export class CommentFormComponent implements OnChanges {
 
   private readonly commentService = inject(CommentService);
   private readonly postService = inject(PostService);
-
+  private readonly alertService = inject(AlertService);
 
   @Input({ required: true })
   postId!: number;
@@ -51,7 +52,7 @@ export class CommentFormComponent implements OnChanges {
 
   save(): void {
     if (!this.content().trim()) {
-      alert('Comment is required.');
+      this.alertService.warning('Comment is required.');
       return;
     }
     this.saving.set(true);

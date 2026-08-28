@@ -1,0 +1,18 @@
+@if (alertService.alert$ | async; as alert) {
+  <div
+    class="alert alert-{{ alert.type === 'error' ? 'danger' : alert.type }} alert-dismissible fade show"
+    role="alert">
+
+    @for (message of alert.messages; track $index) {
+      <div>{{ message }}</div>
+    }
+
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="alertService.close()">
+    </button>
+
+  </div>
+}

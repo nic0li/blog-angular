@@ -7,6 +7,7 @@ import { PostRequest } from '../../models/post-request';
 import { PostResponse } from '../../models/post-response';
 import { CategoryService } from '../../services/category.service';
 import { PostService } from '../../services/post.service';
+import { AlertService } from '../../shared/services/alert.service';
 
 @Component({
   selector: 'app-post-form',
@@ -18,7 +19,8 @@ export class PostFormComponent implements OnChanges {
 
   private readonly postService = inject(PostService);
   private readonly categoryService = inject(CategoryService);
-
+  private readonly alertService = inject(AlertService);
+  
   @Input()
   post: PostResponse | null = null;
 
@@ -67,15 +69,15 @@ export class PostFormComponent implements OnChanges {
 
   save(): void {
     if (!this.title().trim()) {
-      alert('Title is required.');
+      this.alertService.warning('Title is required.');
       return;
     }
     if (!this.content().trim()) {
-      alert('Content is required.');
+      this.alertService.warning('Content is required.');
       return;
     }
     if (!this.categoryId()) {
-      alert('Select a category.');
+      this.alertService.warning('Select a category.');
       return;
     }
     this.saving.set(true);
