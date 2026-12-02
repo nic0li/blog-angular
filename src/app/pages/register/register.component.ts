@@ -38,24 +38,9 @@ export class RegisterComponent {
         this.router.navigate(['/login']);
       },
       error: (error: HttpErrorResponse) => {
-        const messages = this.getErrorMessages(error);
-        this.alertService.error(messages);
+        this.alertService.showHttpError(error);
       }
     });
-  }
-
-  private getErrorMessages(error: HttpErrorResponse): string[] {
-    const body = error.error;
-
-    if (body?.errors) {
-      return Object.values(body.errors).flat() as string[];
-    }
-
-    if (body?.message) {
-      return [body.message];
-    }
-
-    return ['Registration failed.'];
   }
 
 }

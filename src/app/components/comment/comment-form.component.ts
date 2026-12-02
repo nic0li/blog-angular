@@ -65,7 +65,10 @@ export class CommentFormComponent implements OnChanges {
           this.saving.set(false);
           this.saved.emit();
         },
-        error: () => this.saving.set(false)
+        error: (error) => {
+          this.saving.set(false);
+          this.alertService.showHttpError(error);
+        }
       });
     } else {
       const request: CommentRequest = {
@@ -77,7 +80,10 @@ export class CommentFormComponent implements OnChanges {
           this.clearForm();
           this.saved.emit();
         },
-        error: () => this.saving.set(false)
+        error: (error) => {
+          this.saving.set(false);
+          this.alertService.showHttpError(error);
+        }
       });
     }
   }
