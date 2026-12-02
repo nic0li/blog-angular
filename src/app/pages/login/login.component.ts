@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthenticationRequest } from '../../models/authentication-request';
 import { AuthenticationService } from '../../services/authentication.service';
+import { AlertService } from '../../shared/services/alert.service';
 
 @Component({
   selector: 'app-login.component',
@@ -15,6 +16,7 @@ export class LoginComponent {
 
   private readonly router = inject(Router);
   private readonly authenticationService = inject(AuthenticationService);
+  private readonly alertService = inject(AlertService);
 
   request: AuthenticationRequest = {
     login: '',
@@ -27,7 +29,7 @@ export class LoginComponent {
         this.authenticationService.saveSession(response);
         this.router.navigate(['/home']);
       },
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 

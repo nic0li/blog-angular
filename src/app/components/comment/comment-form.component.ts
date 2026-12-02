@@ -63,6 +63,7 @@ export class CommentFormComponent implements OnChanges {
       this.commentService.update(this.comment!.id, request).subscribe({
         next: () => {
           this.saving.set(false);
+          this.alertService.success('Comment updated successfully.');
           this.saved.emit();
         },
         error: (error) => {
@@ -77,6 +78,7 @@ export class CommentFormComponent implements OnChanges {
       this.postService.createComment(this.postId, request).subscribe({
         next: () => {
           this.saving.set(false);
+          this.alertService.success('Comment created successfully.');
           this.clearForm();
           this.saved.emit();
         },

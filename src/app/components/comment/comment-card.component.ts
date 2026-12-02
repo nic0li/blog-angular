@@ -5,6 +5,7 @@ import { CommentResponse } from '../../models/comment-response';
 import { AuthorizationService } from '../../services/authorization.service';
 import { CommentService } from '../../services/comment.service';
 import { CommentFormComponent } from './comment-form.component';
+import { AlertService } from '../../shared/services/alert.service';
 
 @Component({
   selector: 'app-comment-card',
@@ -16,6 +17,7 @@ export class CommentCardComponent {
 
   private readonly authorizationService = inject(AuthorizationService);
   private readonly commentService = inject(CommentService);
+  private readonly alertService = inject(AlertService);
 
   @Input({ required: true })
   comment!: CommentResponse;
@@ -57,8 +59,11 @@ export class CommentCardComponent {
       return;
     }
     this.commentService.delete(this.comment.id).subscribe({
-      next: () => this.deleted.emit(),
-      error: console.error
+      next: () => {
+        this.alertService.success('Comment deleted successfully.');
+        this.deleted.emit();
+      },
+      error: error => this.alertService.showHttpError(error)
     });
   }  
 

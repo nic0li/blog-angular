@@ -8,6 +8,7 @@ import { PostFormComponent } from '../../components/post/post-form.component';
 import { PostResponse } from '../../models/post-response';
 import { AuthorizationService } from '../../services/authorization.service';
 import { PostService } from '../../services/post.service';
+import { AlertService } from '../../shared/services/alert.service';
 
 @Component({
   selector: 'app-post',
@@ -21,6 +22,7 @@ export class PostComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly postService = inject(PostService);
   private readonly authorizationService = inject(AuthorizationService);
+  private readonly alertService = inject(AlertService);
 
   post = signal<PostResponse | null>(null);
   loading = signal(true);
@@ -64,8 +66,11 @@ export class PostComponent implements OnInit {
       return;
     }
     this.postService.delete(currentPost.id).subscribe({
-      next: () => this.router.navigate(['/home']),
-      error: console.error
+      next: () => {
+        this.alertService.success('Post deleted successfully.');
+        this.router.navigate(['/home'])
+      },
+      error: error => this.alertService.showHttpError(error)
     });
   }
 

@@ -10,6 +10,7 @@ import { HomeTab } from '../../shared/enums/home-tab.enum';
 import { PostCardComponent } from './post-card.component';
 import { PostFormComponent } from './post-form.component';
 import { AuthenticatedUserService } from '../../services/authenticated-user.service';
+import { AlertService } from '../../shared/services/alert.service';
 
 @Component({
   selector: 'app-post-list',
@@ -22,6 +23,7 @@ export class PostListComponent implements OnChanges {
   private readonly postService = inject(PostService);
   private readonly authenticatedUserService = inject(AuthenticatedUserService);
   private readonly categoryService = inject(CategoryService);
+  private readonly alertService = inject(AlertService);
 
   @Input({ required: true })
   mode!: HomeTab;
@@ -50,7 +52,7 @@ export class PostListComponent implements OnChanges {
       category: this.selectedCategory()
     }).subscribe({
       next: response => this.posts.set(response),
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
@@ -69,8 +71,11 @@ export class PostListComponent implements OnChanges {
       return;
     }
     this.postService.delete(id).subscribe({
-      next: () => this.load(),
-      error: console.error
+      next: () => {
+        this.alertService.success('Post deleted successfully.');
+        this.load();
+      },
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
@@ -100,14 +105,14 @@ export class PostListComponent implements OnChanges {
   private loadAllPosts(): void {
     this.postService.findAll().subscribe({
       next: response => this.posts.set(response),
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
   private loadAuthenticatedUserPosts(): void {
     this.authenticatedUserService.findAllPosts().subscribe({
       next: response => this.posts.set(response),
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
@@ -123,7 +128,7 @@ export class PostListComponent implements OnChanges {
   private loadAllCategories(): void {
     this.categoryService.findAll().subscribe({
       next: response => this.categories.set(response),
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 

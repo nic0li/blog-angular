@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CategoryRequest } from '../../models/category-request';
 import { CategoryResponse } from '../../models/category-response';
 import { CategoryService } from '../../services/category.service';
+import { AlertService } from '../../shared/services/alert.service';
 
 @Component({
   selector: 'app-categories.component',
@@ -14,6 +15,7 @@ import { CategoryService } from '../../services/category.service';
 export class CategoriesComponent implements OnInit {
 
   private readonly categoryService = inject(CategoryService);
+  private readonly alertService = inject(AlertService);
 
   categories = signal<CategoryResponse[]>([]);
 
@@ -27,6 +29,10 @@ export class CategoriesComponent implements OnInit {
   }
 
   save(): void {
+    if (!this.request.name.trim()) {
+      this.alertService.warning('Category name is required.');
+      return;
+    }
     if (this.editingId) {
       this.update();
     } else {
@@ -46,8 +52,11 @@ export class CategoriesComponent implements OnInit {
       return;
     }
     this.categoryService.delete(id).subscribe({
-      next: () => this.loadAllCategories(),
-      error: console.error
+      next: () => {
+        this.alertService.success('Category deleted successfully.');
+        this.loadAllCategories();
+      },
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
@@ -58,17 +67,18 @@ export class CategoriesComponent implements OnInit {
   private loadAllCategories(): void {
     this.categoryService.findAll().subscribe({
       next: response => this.categories.set(response),
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
   private create(): void {
     this.categoryService.create(this.request).subscribe({
       next: () => {
+        this.alertService.success('Category created successfully.');
         this.loadAllCategories();
         this.clearForm();
       },
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
@@ -78,10 +88,11 @@ export class CategoriesComponent implements OnInit {
     }
     this.categoryService.update(this.editingId, this.request).subscribe({
       next: () => {
+        this.alertService.success('Category updated successfully.');
         this.loadAllCategories();
         this.clearForm();
       },
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 

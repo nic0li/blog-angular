@@ -55,6 +55,23 @@ export class PostFormComponent implements OnChanges {
     this.loadCategories();
   }
 
+  save(): void {
+    if (!this.validateForm()) {
+      return;
+    }
+    this.saving.set(true);
+    if (this.editing) {
+      this.update();
+    } else {
+      this.create();
+    }
+  }
+
+  cancel(): void {
+    this.clearForm();
+    this.cancelled.emit();
+  }
+
   private loadCategories(): void {
     this.categoryService.findAll().subscribe({
       next: response => {
@@ -63,63 +80,64 @@ export class PostFormComponent implements OnChanges {
           this.categoryId.set(this.post.category.id);
         }
       },
-      error: console.error
+      error: error => this.alertService.showHttpError(error)
     });
   }
 
-  save(): void {
+  private create(): void {
+    this.postService.create(this.buildRequest()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.alertService.success('Post created successfully.');
+        this.clearForm();
+        this.saved.emit();
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.alertService.showHttpError(error);
+      }
+    });
+  }
+
+  private update(): void {
+    if (!this.post) {
+      return;
+    }
+    this.postService.update(this.post!.id, this.buildRequest()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.alertService.success('Post updated successfully.');
+        this.saved.emit();
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.alertService.showHttpError(error);
+      }
+    });
+  }
+
+  private buildRequest(): PostRequest {
+    return {
+      title: this.title().trim(),
+      content: this.content().trim(),
+      categoryId: this.categoryId()
+    };
+  }
+
+  private validateForm(): boolean {
     if (!this.title().trim()) {
       this.alertService.warning('Title is required.');
-      return;
+      return false;
     }
     if (!this.content().trim()) {
       this.alertService.warning('Content is required.');
-      return;
+      return false;
     }
     if (!this.categoryId()) {
       this.alertService.warning('Select a category.');
-      return;
+      return false;
     }
-    this.saving.set(true);
-    if (this.editing) {
-      const request: PostRequest = {
-        title: this.title().trim(),
-        content: this.content().trim(),
-        categoryId: this.categoryId()
-      };
-      this.postService.update(this.post!.id, request).subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.saved.emit();
-        },
-        error: (error) => {
-          this.saving.set(false);
-          this.alertService.showHttpError(error);
-        }
-      });
-    } else {
-      const request: PostRequest = {
-        title: this.title().trim(),
-        content: this.content().trim(),
-        categoryId: this.categoryId()
-      };
-      this.postService.create(request).subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.clearForm();
-          this.saved.emit();
-        },
-        error: (error) => {
-          this.saving.set(false);
-          this.alertService.showHttpError(error);
-        }
-      });
-    }
-  }
-
-  cancel(): void {
-    this.clearForm();
-    this.cancelled.emit();
+    return true;
   }
 
   private clearForm(): void {
