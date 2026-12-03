@@ -51,7 +51,7 @@
       [post]='post'
       [showActions]='mode === HomeTab.MINE'
       (edit)='editPost($event)'
-      (delete)='deletePost($event)'>
+      (delete)='confirmDeletePost($event)'>
     </app-post-card>
     }
   </div>
@@ -64,5 +64,14 @@
     (cancelled)='closeForm()'>
   </app-post-form>
   }
+
+<app-confirm-dialog
+  [visible]='showDeleteDialog()'
+  title='Delete post'
+  message='Are you sure you want to delete this post?'
+  confirmText='Delete'
+  (confirmed)='deletePost()'
+  (cancelled)='closeDeleteDialog()'>
+</app-confirm-dialog>
 
 </div>

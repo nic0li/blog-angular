@@ -5,10 +5,11 @@ import { CategoryRequest } from '../../models/category-request';
 import { CategoryResponse } from '../../models/category-response';
 import { CategoryService } from '../../services/category.service';
 import { AlertService } from '../../shared/services/alert.service';
+import { ConfirmDialogComponent } from '../../layout/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-categories.component',
-  imports: [FormsModule],
+  imports: [FormsModule, ConfirmDialogComponent],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.css',
 })
@@ -22,7 +23,11 @@ export class CategoriesComponent implements OnInit {
   request: CategoryRequest = {
     name: ''
   };
+
   editingId: number | null = null;
+
+  showDeleteDialog = false;
+  selectedCategoryId: number | null = null;
 
   ngOnInit(): void {
     this.loadAllCategories();
@@ -47,17 +52,29 @@ export class CategoriesComponent implements OnInit {
     };
   }
 
-  delete(id: number): void {
-    if (!confirm('Delete this category?')) {
+  confirmDelete(id: number): void {
+    this.selectedCategoryId = id;
+    this.showDeleteDialog = true;
+  }
+
+  delete(): void {
+    if (this.selectedCategoryId === null) {
       return;
     }
-    this.categoryService.delete(id).subscribe({
+
+    this.categoryService.delete(this.selectedCategoryId).subscribe({
       next: () => {
         this.alertService.success('Category deleted successfully.');
         this.loadAllCategories();
+        this.closeDeleteDialog();
       },
       error: error => this.alertService.showHttpError(error)
     });
+  }
+
+  closeDeleteDialog(): void {
+    this.showDeleteDialog = false;
+    this.selectedCategoryId = null;
   }
 
   cancel(): void {

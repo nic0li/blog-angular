@@ -11,10 +11,11 @@ import { PostCardComponent } from './post-card.component';
 import { PostFormComponent } from './post-form.component';
 import { AuthenticatedUserService } from '../../services/authenticated-user.service';
 import { AlertService } from '../../shared/services/alert.service';
+import { ConfirmDialogComponent } from '../../layout/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-post-list',
-  imports: [CommonModule, FormsModule, PostCardComponent, PostFormComponent],
+  imports: [CommonModule, FormsModule, PostCardComponent, PostFormComponent, ConfirmDialogComponent],
   templateUrl: './post-list.component.html',
   styleUrl: './post-list.component.css',
 })
@@ -35,6 +36,9 @@ export class PostListComponent implements OnChanges {
 
   showForm = signal(false);
   editingPost = signal<PostResponse | null>(null);
+
+  showDeleteDialog = signal(false);
+  selectedPostId = signal<number | null>(null);
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['mode']) {
@@ -66,17 +70,31 @@ export class PostListComponent implements OnChanges {
     this.showForm.set(true);
   }
 
-  deletePost(id: number): void {
-    if (!confirm('Delete this post?')) {
+  confirmDeletePost(id: number): void {
+    this.selectedPostId.set(id);
+    this.showDeleteDialog.set(true);
+  }
+
+  deletePost(): void {
+    const id = this.selectedPostId();
+
+    if (id === null) {
       return;
     }
+
     this.postService.delete(id).subscribe({
       next: () => {
         this.alertService.success('Post deleted successfully.');
+        this.closeDeleteDialog();
         this.load();
       },
       error: error => this.alertService.showHttpError(error)
     });
+  }
+
+  closeDeleteDialog(): void {
+    this.showDeleteDialog.set(false);
+    this.selectedPostId.set(null);
   }
 
   closeForm(): void {

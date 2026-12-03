@@ -9,10 +9,11 @@ import { PostResponse } from '../../models/post-response';
 import { AuthorizationService } from '../../services/authorization.service';
 import { PostService } from '../../services/post.service';
 import { AlertService } from '../../shared/services/alert.service';
+import { ConfirmDialogComponent } from '../../layout/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-post',
-  imports: [CommonModule, RouterLink, DatePipe, PostFormComponent, CommentCardComponent, CommentFormComponent],
+  imports: [CommonModule, RouterLink, DatePipe, PostFormComponent, CommentCardComponent, CommentFormComponent, ConfirmDialogComponent],
   templateUrl: './post.component.html',
   styleUrl: './post.component.css',
 })
@@ -27,6 +28,8 @@ export class PostComponent implements OnInit {
   post = signal<PostResponse | null>(null);
   loading = signal(true);
   showForm = signal(false);
+
+  showDeleteDialog = signal(false);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -57,21 +60,26 @@ export class PostComponent implements OnInit {
     this.loadPost(this.post()!.id);
   }
 
+  confirmDeletePost(): void {
+    this.showDeleteDialog.set(true);
+  }
+
   deletePost(): void {
     const currentPost = this.post();
     if (!currentPost) {
       return;
     }
-    if (!confirm('Delete this post?')) {
-      return;
-    }
     this.postService.delete(currentPost.id).subscribe({
       next: () => {
         this.alertService.success('Post deleted successfully.');
-        this.router.navigate(['/home'])
+        this.router.navigate(['/home']);
       },
       error: error => this.alertService.showHttpError(error)
     });
+  }
+
+  closeDeleteDialog(): void {
+    this.showDeleteDialog.set(false);
   }
 
   get canEdit(): boolean {

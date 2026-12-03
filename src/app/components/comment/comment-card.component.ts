@@ -6,10 +6,11 @@ import { AuthorizationService } from '../../services/authorization.service';
 import { CommentService } from '../../services/comment.service';
 import { CommentFormComponent } from './comment-form.component';
 import { AlertService } from '../../shared/services/alert.service';
+import { ConfirmDialogComponent } from '../../layout/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-comment-card',
-  imports: [CommonModule, DatePipe, CommentFormComponent],
+  imports: [CommonModule, DatePipe, CommentFormComponent, ConfirmDialogComponent],
   templateUrl: './comment-card.component.html',
   styleUrl: './comment-card.component.css',
 })
@@ -33,6 +34,8 @@ export class CommentCardComponent {
 
   editing = signal(false);
 
+  showDeleteDialog = false;
+
   get canEdit(): boolean {
     return this.authorizationService.canEdit(this.comment.user.id);
   }
@@ -54,17 +57,23 @@ export class CommentCardComponent {
     this.updated.emit();
   }
 
+  confirmDelete(): void {
+    this.showDeleteDialog = true;
+  }
+
   delete(): void {
-    if (!confirm('Delete this comment?')) {
-      return;
-    }
     this.commentService.delete(this.comment.id).subscribe({
       next: () => {
         this.alertService.success('Comment deleted successfully.');
+        this.showDeleteDialog = false;
         this.deleted.emit();
       },
       error: error => this.alertService.showHttpError(error)
     });
-  }  
+  }
+
+  closeDeleteDialog(): void {
+    this.showDeleteDialog = false;
+  } 
 
 }
