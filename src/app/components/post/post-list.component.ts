@@ -11,7 +11,7 @@ import { PostCardComponent } from './post-card.component';
 import { PostFormComponent } from './post-form.component';
 import { AuthenticatedUserService } from '../../services/authenticated-user.service';
 import { AlertService } from '../../shared/services/alert.service';
-import { ConfirmDialogComponent } from '../../layout/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from '../layout/confirm-dialog.component';
 
 @Component({
   selector: 'app-post-list',

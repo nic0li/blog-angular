@@ -6,7 +6,7 @@ import { AuthorizationService } from '../../services/authorization.service';
 import { CommentService } from '../../services/comment.service';
 import { CommentFormComponent } from './comment-form.component';
 import { AlertService } from '../../shared/services/alert.service';
-import { ConfirmDialogComponent } from '../../layout/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from '../layout/confirm-dialog.component';
 
 @Component({
   selector: 'app-comment-card',

@@ -4,7 +4,7 @@ import { authenticatedGuard } from './core/guards/authenticated.guard';
 import { authorizationGuard } from './core/guards/authorization.guard';
 import { rootRedirectGuard } from './core/guards/root-redirect.guard';
 import { unauthenticatedGuard } from './core/guards/unauthenticated.guard';
-import { MainComponent } from './layout/main/main.component';
+import { MainComponent } from './components/layout/main.component';
 import { CategoriesComponent } from './pages/categories/categories.component';
 import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';

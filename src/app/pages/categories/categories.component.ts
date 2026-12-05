@@ -5,7 +5,7 @@ import { CategoryRequest } from '../../models/category-request';
 import { CategoryResponse } from '../../models/category-response';
 import { CategoryService } from '../../services/category.service';
 import { AlertService } from '../../shared/services/alert.service';
-import { ConfirmDialogComponent } from '../../layout/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from '../../components/layout/confirm-dialog.component';
 
 @Component({
   selector: 'app-categories.component',

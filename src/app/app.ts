@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { AlertComponent } from "./layout/alert/alert.component";
+import { AlertComponent } from "./components/layout/alert.component";
 
 @Component({
   selector: 'app-root',
